@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TermsSetu — what 90-day payment terms really cost your SME</title>
+<meta name="description" content="Enter buyer invoices, see working capital locked, cost of waiting, the true annualised cost of a 2% early-pay discount, cash freed by better terms, and a polite negotiation message.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,800&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="ledger-bg" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="#top"><span class="brand-seal">₹</span><span>Terms<em>Setu</em></span></a>
+  <nav>
+    <a href="#ledger">Ledger</a><a href="#gap">Cashflow gap</a><a href="#discount">2% truth</a><a href="#message">Message</a>
+  </nav>
+  <span class="itch-chip">Razorpay Fix My Itch · itch 82.8</span>
+</header>
+
+<main id="top">
+  <!-- HERO / first screen -->
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">SMEs can't negotiate favourable terms with large buyers</p>
+      <h1>90 din ka udhaar.<br><span>Paisa aapka phansa.</span></h1>
+      <p class="lede">You delivered. The buyer pays in 60, 90, 120 days. Meanwhile wages, raw material and transport are on you. TermsSetu puts a rupee figure on that wait — per buyer — and drafts the polite message that asks for better terms.</p>
+      <div class="hero-actions">
+        <a class="btn btn-brass" href="#ledger">Open the ledger ↓</a>
+        <a class="btn btn-ghost" href="#message">Draft my message</a>
+      </div>
+      <p class="sample-note">Sample buyers are preloaded so the maths is visible instantly. Replace them with your own — nothing leaves this page.</p>
+    </div>
+
+    <aside class="hero-card" aria-label="Headline numbers">
+      <div class="hero-card-head"><span>Working capital locked</span><span class="live-dot">live</span></div>
+      <p class="hero-big" id="kpiLocked">—</p>
+      <p class="hero-sub" id="kpiLockedSub">across sample buyers</p>
+      <div class="hero-grid">
+        <div><span>Cost of waiting</span><strong id="kpiWait">—</strong><small>at your cost of capital</small></div>
+        <div><span>Weighted terms</span><strong id="kpiDays">—</strong><small>amount-weighted average</small></div>
+        <div><span>Cash pulled forward</span><strong id="kpiFreed">—</strong><small id="kpiFreedSub">if target terms land</small></div>
+        <div><span>Interest saved</span><strong id="kpiSaved">—</strong><small>per invoice cycle</small></div>
+      </div>
+      <p class="worst" id="kpiWorst"></p>
+    </aside>
+  </section>
+
+  <!-- CONTROLS -->
+  <section class="controls" aria-label="Negotiation controls">
+    <div class="control">
+      <label for="targetDays">Target terms <strong><span id="targetDaysVal">30</span> days</strong></label>
+      <input type="range" id="targetDays" min="0" max="90" step="5" value="30">
+      <div class="chips">
+        <button type="button" data-target="15">15d</button>
+        <button type="button" data-target="30" class="on">30d</button>
+        <button type="button" data-target="45">45d</button>
+      </div>
+    </div>
+    <div class="control">
+      <label for="discountPct">Early-pay discount offered <strong><span id="discountVal">2</span>%</strong></label>
+      <input type="range" id="discountPct" min="0" max="5" step="0.25" value="2">
+      <small>“2/10 net 90” style — discount if paid early</small>
+    </div>
+    <div class="control">
+      <label for="earlyDays">…if paid within <strong><span id="earlyVal">10</span> days</strong></label>
+      <input type="range" id="earlyDays" min="0" max="60" step="1" value="10">
+      <small>Annualised cost depends on days actually gained</small>
+    </div>
+  </section>
+
+  <!-- LEDGER + 3D -->
+  <section class="split" id="ledger">
+    <div class="panel ledger-panel">
+      <div class="panel-head">
+        <div><p class="eyebrow dark">01 · Your invoice ledger</p><h2>Who is holding your money?</h2></div>
+        <div class="panel-actions">
+          <button type="button" class="btn btn-small btn-ghost-dark" id="resetBtn">Reset samples</button>
+          <button type="button" class="btn btn-small btn-green" id="addBtn">+ Add buyer</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="ledger-table">
+          <thead><tr>
+            <th>Buyer</th><th>Invoice ₹</th><th>Terms<br>days</th><th>Margin<br>%</th><th>Cost of<br>capital %</th><th>Cost of<br>waiting</th><th></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="hint">Edit any cell — every number, bar and message below updates live. Margin and cost of capital stay private: they never appear in the negotiation message.</p>
+    </div>
+
+    <div class="panel gap-panel" id="gap">
+      <div class="panel-head">
+        <div><p class="eyebrow">02 · Cashflow gap, in 3D</p><h2>Taller = more locked.<br>Deeper &amp; redder = longer wait.</h2></div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="gapCanvas" aria-label="3D bars per buyer: height is locked amount, depth and colour show days waited"></canvas>
+        <div class="tooltip" id="tooltip" hidden></div>
+        <p class="canvas-fallback" id="canvasFallback" hidden>3D could not load — the ranked bars below carry the same data.</p>
+      </div>
+      <ul class="bar-legend" id="barLegend"></ul>
+    </div>
+  </section>
+
+  <!-- BREAKDOWN -->
+  <section class="panel breakdown" id="discount">
+    <div class="panel-head">
+      <div><p class="eyebrow dark">03 · Per-buyer truth table</p><h2>What the wait eats, and what 2% really costs</h2></div>
+    </div>
+    <div class="table-wrap">
+      <table class="truth-table">
+        <thead><tr>
+          <th>Buyer</th><th>Locked</th><th>Wait cost</th><th>Margin eaten</th>
+          <th>If terms → <span class="target-echo">30</span>d</th><th>Steady-state release*</th>
+          <th><span class="discount-echo">2</span>% early-pay: annualised</th><th>Verdict</th>
+        </tr></thead>
+        <tbody id="truthRows"></tbody>
+      </table>
+    </div>
+    <p class="hint">*Steady-state release assumes the same billing repeats every month: average receivables fall by invoice × days saved ÷ 30. “Cash pulled forward” in the hero is this invoice arriving earlier, in full. Annualised discount cost = [d ÷ (100 − d)] × [365 ÷ days gained] — the standard trade-credit formula.</p>
+    <div class="insight" id="insight"></div>
+  </section>
+
+  <!-- MESSAGE -->
+  <section class="split message-split" id="message">
+    <div class="message-copy">
+      <p class="eyebrow">04 · Negotiation studio</p>
+      <h2>Ask firmly.<br>Sound like a partner, not a complaint.</h2>
+      <p>The draft names the current terms, the target, a 3-invoice pilot, and a 40%-on-dispatch fallback — so the buyer always has a “yes” available. It never reveals your margin or borrowing cost.</p>
+      <label class="field">Buyer
+        <select id="msgBuyer"></select>
+      </label>
+      <label class="field">Your name / firm
+        <input type="text" id="msgSender" placeholder="e.g. Sharma Traders, Ludhiana" maxlength="60">
+      </label>
+      <div class="seg" role="group" aria-label="Message language">
+        <button type="button" id="langEn" class="on">English</button>
+        <button type="button" id="langHi">Hinglish</button>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-brass" id="copyBtn">Copy message</button>
+        <button type="button" class="btn btn-ghost" id="downloadBtn">Download .txt</button>
+      </div>
+      <p class="copy-status" id="copyStatus" role="status"></p>
+    </div>
+    <article class="letter">
+      <div class="letter-head"><span>TermsSetu draft</span><span id="letterMeta"></span></div>
+      <pre id="letterText"></pre>
+    </article>
+  </section>
+
+  <!-- METHOD + LIMITS -->
+  <section class="method">
+    <div class="method-card">
+      <h3>How the maths works</h3>
+      <ul>
+        <li><strong>Cost of waiting</strong> = invoice × cost of capital % × terms days ÷ 365.</li>
+        <li><strong>Margin eaten</strong> = that cost as a share of your margin on the invoice.</li>
+        <li><strong>2% annualised</strong> = [2 ÷ 98] × [365 ÷ days gained]. Gaining 80 days ≈ 9.3%/yr; gaining only 20 days ≈ 37.2%/yr. Same 2%, very different price.</li>
+        <li><strong>Interest saved</strong> by better terms uses the same waiting-cost formula on the days saved.</li>
+      </ul>
+    </div>
+    <div class="method-card limits">
+      <h3>Honest limits</h3>
+      <ul>
+        <li>This is a <strong>simulator</strong>. Sample buyers are fictional; there is no real buyer, bank or Razorpay data behind it.</li>
+        <li>It cannot negotiate for you, check a buyer's credit, or guarantee anyone accepts new terms.</li>
+        <li>Simple interest, 365-day year; taxes, late fees, partial payments and invoice discounting charges are not modelled.</li>
+        <li>Your inputs stay in this browser tab — nothing is uploaded or saved.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>TermsSetu · Fix My Itch MVP 3</span>
+  <span>Deep-green ledger, brass &amp; paper · Three.js cashflow-gap bars</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
